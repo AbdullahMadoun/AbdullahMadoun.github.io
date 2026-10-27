@@ -399,12 +399,14 @@ flowchart TD
         <li>The AI is not driving every second; it is only called in when something unexpected breaks.</li>
       </ul>
 
-      <pre><code>from visor.core import runner
+      <pre><code>from visor.cli import load_targets
+from visor.core import runner
 
 # Run deterministic visual steps across targets
 runner.run_flow(
     flow_fn=connect_to_profile,
-    targets="targets.csv",
+    targets=load_targets("targets.csv"),
+    results_csv="results.csv",
     max_retries=3
 )</code></pre>
 
@@ -457,7 +459,7 @@ runner.run_flow(
               <td><strong>Visor</strong></td>
               <td>Fast</td>
               <td>$0 default (local perception)</td>
-              <td>No (visual coordinates)</td>
+              <td>Barely (OCR finds the text; the browser only confirms what sits under it)</td>
               <td>Permanent strategy map</td>
             </tr>
           </tbody>
