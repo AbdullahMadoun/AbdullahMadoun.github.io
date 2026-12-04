@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Ozaki Scheme, the Way It Clicked for Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --text-subtle: #a1a1aa;
+      --border: #e4e4e7;
+      --card-bg: #fafafa;
+      --code-bg: #f4f4f5;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.08);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090a0f;
+        --text: #f4f4f5;
+        --text-muted: #a1a1aa;
+        --text-subtle: #71717a;
+        --border: #27272a;
+        --card-bg: #12131a;
+        --code-bg: #181922;
+        --accent: #3b82f6;
+        --accent-glow: rgba(59, 130, 246, 0.12);
+      }
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --text-subtle: #a1a1aa;
+      --border: #e4e4e7;
+      --card-bg: #fafafa;
+      --code-bg: #f4f4f5;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090a0f;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --border: #27272a;
+      --card-bg: #12131a;
+      --code-bg: #181922;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.75;
+      font-size: 1.0625rem;
+      padding: 3rem 1.5rem 6rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 3.5rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-badge {
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo-badge span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .theme-toggle {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      padding: 0.375rem 0.75rem;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--text-muted);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .meta {
+      display: flex;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-family: var(--font-mono);
+    }
+
+    p {
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 3rem 0 1.25rem;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.1875rem;
+      font-weight: 600;
+      margin: 2rem 0 0.75rem;
+      color: var(--text);
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 3rem 0;
+    }
+
+    ul, ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background-color: var(--code-bg);
+      padding: 0.125rem 0.375rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .diagram-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 2rem 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--code-bg);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .callout {
+      background: var(--accent-glow);
+      border-left: 3px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 2rem 0;
+      font-size: 0.9375rem;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .action-bar {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      opacity: 0.9;
+    }
+    blockquote { margin: 1.25rem 0; padding: 0.75rem 1.25rem; border-left: 3px solid var(--accent); background: var(--code-bg); border-radius: 0 6px 6px 0; font-family: var(--font-mono); font-size: 0.95rem; }
+    blockquote p { margin: 0; }
+    main table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+    main th, main td { border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+    main th { background: var(--code-bg); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="nav-bar">
+        <a href="../../" class="logo-badge"><span></span> Abdullah</a>
+        <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">Theme</button>
+      </div>
+      <h1>The Ozaki Scheme, the Way It Clicked for Me</h1>
+      <div class="meta">
+        <span>By Abdullah</span>
+        <span>•</span>
+        <span>8 min read</span>
+        <span>•</span>
+        <span>December 2026</span>
+      </div>
+    </header>
+
+    <main>
+<p>New GPUs put most of their speed into small number formats: INT8,
+FP8, now FP4. That is what AI needs. Scientific computing still needs
+double precision (FP64), and on a lot of new chips FP64 is the slow
+path.</p>
+<p>The Ozaki scheme is a way to get FP64-accurate matrix products out of
+those small units. When I started, I could not read the notation in the
+papers. These are the ideas that made it click for me, in the order they
+clicked.</p>
+<h2 id="numbers-live-on-a-grid">Numbers live on a grid</h2>
+<p>A float is not any real number. Floats sit on a grid, and the spacing
+of the grid doubles every time you cross a power of two. All numbers
+between 4 and 8 share the same spacing; between 8 and 16 it is twice
+that. Each of those ranges is called a binade.</p>
+<p>When you add two floats, they have to be read on the same grid first.
+The bigger number’s grid wins: the smaller one gets shifted until it
+lines up, and whatever falls off the end is rounded away. That is
+basically where all the error comes from. Two numbers far apart in size
+lose the most.</p>
+<p>So the question behind everything that follows is: can I make sure
+every number I add is already on the same grid, with nothing falling
+off?</p>
+<h2 id="the-four-steps">The four steps</h2>
+<p>Both Ozaki schemes follow the same four steps:</p>
+<ol type="1">
+<li><strong>Scale.</strong> Pick one power of two per row of A and per
+column of B, and use it to bring that row or column into a fixed range.
+Doing it per row and per column matters: the scale then comes out of the
+dot product as a plain multiplication, so it never mixes with the
+sum.</li>
+<li><strong>Split.</strong> Cut each scaled number into small pieces
+that fit the fast unit.</li>
+<li><strong>Multiply.</strong> Run ordinary matrix products on the
+pieces, on the fast hardware.</li>
+<li><strong>Reassemble.</strong> Put the products back together into one
+FP64 result and undo the scaling.</li>
+</ol>
+<p>Scheme I and scheme II differ only in how they split (step 2) and how
+they reassemble (step 4).</p>
+<h2 id="the-accumulator-is-a-fixed-point-number">The accumulator is a
+fixed-point number</h2>
+<p>This is the part that made the rest easy for me.</p>
+<p>After scaling, every piece in a row sits on the same grid. So you can
+forget the exponent: each piece is just an integer counting steps of
+that grid. The accumulator inside the matrix unit (INT32 for INT8
+inputs) is then a fixed-point number. It is basically a variable
+mantissa: it holds as many bits as its size, starting at the binade we
+chose when we scaled.</p>
+<p>A fixed-point sum never rounds. It can only overflow. So the only
+rule is a bit budget:</p>
+<blockquote>
+<p>bits of the A piece + bits of the B piece + log₂(k) ≤ bits in the
+accumulator</p>
+</blockquote>
+<p>The product of two pieces needs the bits of both, and adding k of
+them grows the sum by up to log₂(k) more bits. If that fits, every
+product and every sum of products inside the GEMM is exact. Not
+approximately exact: exact.</p>
+<p>That is why integers are such a good fit. An integer format is all
+mantissa. There is no exponent field wasting bits, because the shared
+scale already took care of the exponent.</p>
+<h2 id="scheme-i-slices-are-digits">Scheme I: slices are digits</h2>
+<p>Scheme I is the original (Ozaki, Ogita, Oishi and Rump, 2012). Going
+through the four steps:</p>
+<p><strong>Step 1, Scale.</strong> Each row of A and each column of B
+gets the power of two just above its largest entry. Nothing is
+multiplied yet; the scale just decides where the cuts in step 2 go.</p>
+<p><strong>Step 2, Split.</strong> Cut each number into slices, like
+digits in a big base. With INT8, each slice holds about 7 bits: the
+first slice is the top 7 bits, the next slice the next 7, and so on
+until the 53 bits of FP64 are covered. The cut is a neat trick from
+Rump, Ogita and Oishi:</p>
+<blockquote>
+<p>q = fl(fl(σ + x) − σ), r = fl(x − q)</p>
+</blockquote>
+<p>Adding a big power of two σ forces x onto σ’s coarse grid, so the low
+bits fall off. Subtracting σ again gives q, the snapped-to-grid high
+part, and r is exactly the bits that fell off. With rounding to nearest
+the constant is σ = 0.75·2^k, which centres the binade so the cut
+behaves the same for positive and negative x.</p>
+<p><strong>Step 3, Multiply.</strong> Multiply slices of A with slices
+of B on the fast unit. Every product is exact by the bit budget. All
+pairs would be s² GEMMs; since the small pairs barely matter, the usual
+version keeps only the pairs whose two indices add up to at most s + 1,
+about s(s+1)/2 GEMMs.</p>
+<p><strong>Step 4, Reassemble.</strong> Like long multiplication: each
+product goes back with the weight of its two slices, and you add them up
+in FP64.</p>
+<h2 id="scheme-ii-residues-and-a-clock">Scheme II: residues and a
+clock</h2>
+<p>Scheme II (Ozaki, Uchino and Imamura, 2025) keeps the same four steps
+but changes what a piece is.</p>
+<p><strong>Step 1, Scale.</strong> Scale each row and column so the
+whole number becomes one big integer, and drop the bits below the units
+place. This is the only place bits are lost.</p>
+<p><strong>Step 2, Split.</strong> Instead of cutting the integer into
+digits, look at it modulo several small numbers p₁, p₂, … (the moduli).
+Modular arithmetic is a clock: 13 on a clock with 8 hours is 5. For INT8
+the moduli are at most 256, so every residue fits in INT8.</p>
+<p><strong>Step 3, Multiply.</strong> Multiplying and adding on a clock
+works exactly like normal multiplication and addition, you just wrap
+around. So you do the whole matrix product on the residues, <strong>one
+GEMM per modulus</strong>, and each one is exact. The moduli never meet,
+because a residue is an image of the whole number, not a piece of
+it.</p>
+<p><strong>Step 4, Reassemble.</strong> Now you have the answer on
+several small clocks and need it on one big clock with P = p₁ · p₂ · …
+hours. That is the Chinese remainder theorem, and it is the part that
+took me the longest.</p>
+<p>What made it click is thinking of it like a basis in linear algebra.
+For each modulus pᵢ, build a number eᵢ that is <strong>on</strong> for
+its own clock and <strong>off</strong> for all the others:</p>
+<ul>
+<li>mᵢ = P / pᵢ is a multiple of every other modulus, so on every other
+clock it reads 0. That switches the others off.</li>
+<li>On its own clock mᵢ reads something that is not 1, so multiply by
+invᵢ, the number with mᵢ · invᵢ = 1 on clock pᵢ. Bezout guarantees it
+exists because mᵢ and pᵢ share no factor, and the extended Euclid
+algorithm finds it.</li>
+<li>eᵢ = mᵢ · invᵢ reads 1 on clock pᵢ and 0 on every other clock.</li>
+</ul>
+<p>If the result reads xᵢ on clock pᵢ, then</p>
+<blockquote>
+<p>X = Σ xᵢ · eᵢ (on the big clock P)</p>
+</blockquote>
+<p>reads xᵢ on every clock at the same time: a linear combination of
+basis vectors, where each eᵢ turns on its own coordinate and does not
+scramble the others. The theorem says that number is unique on the big
+clock, so it is the answer.</p>
+<p>Two conditions make this work:</p>
+<ol type="1">
+<li>The moduli must be pairwise coprime, otherwise two clocks carry the
+same information and the answer is ambiguous.</li>
+<li>P must be big enough to hold the true result (with its sign).
+Otherwise the big clock wraps around too, and you get the answer modulo
+P, not the answer.</li>
+</ol>
+<p>The catch is that P is huge (about 2^125 with 16 INT8 moduli), so
+this sum needs more than FP64 precision, and it runs on the slow
+units.</p>
+<h2 id="the-two-schemes-side-by-side">The two schemes side by side</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Scheme I</th>
+<th>Scheme II</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Scale</td>
+<td>power of two per row and column</td>
+<td>power of two per row and column, then truncate to an integer</td>
+</tr>
+<tr>
+<td>2 Split</td>
+<td>slices: the top bits, the next bits, …</td>
+<td>residues: the integer modulo each modulus</td>
+</tr>
+<tr>
+<td>3 Multiply</td>
+<td>about s(s+1)/2 GEMMs for s slices</td>
+<td>one GEMM per modulus</td>
+</tr>
+<tr>
+<td>4 Reassemble</td>
+<td>add the products with their weights in FP64</td>
+<td>CRT: weighted sum in more than FP64 precision</td>
+</tr>
+<tr>
+<td>Knob for accuracy</td>
+<td>number of slices</td>
+<td>number of moduli</td>
+</tr>
+<tr>
+<td>For FP64 accuracy</td>
+<td>7–8 slices, 28–36 GEMMs</td>
+<td>14–15 moduli, 14–15 GEMMs</td>
+</tr>
+</tbody>
+</table>
+<p>So scheme II trades a quadratic number of GEMMs for a linear one, and
+pays for it in a heavier step 4.</p>
+<h2 id="when-it-is-actually-faster">When it is actually faster</h2>
+<p>It is not a free win. The extra work (scaling, splitting,
+reassembling) is cheap per element but runs on the slow units and is
+limited by memory bandwidth. So emulation beats native FP64 when the
+matrix is large enough for the GEMMs to dominate, and when the GPU’s
+native FP64 is weak compared with its INT8 rate. On a chip with strong
+FP64 it can be slower. Matrix shape matters too: a small inner dimension
+k leaves less work to hide the overhead behind.</p>
+<h2 id="where-this-came-from">Where this came from</h2>
+<p>I worked through the floating-point proofs by hand, then wrote scheme
+I in CUDA from scratch: <a
+href="https://github.com/AbdullahMadoun/Ozaki-Implementations">Ozaki-Implementations</a>.</p>
+
+    </main>
+
+    <footer>
+      <a href="../../">← All posts</a>
+      <a href="https://github.com/AbdullahMadoun/Ozaki-Implementations" target="_blank">Scheme I in CUDA on GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const target = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('visor_theme', target);
+    }
+    const savedTheme = localStorage.getItem('visor_theme');
+    if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); }
+  </script>
+</body>
+</html>
