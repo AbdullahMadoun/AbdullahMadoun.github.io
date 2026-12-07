@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" font-family="Helvetica, Arial, sans-serif">
+  <rect width="880" height="200" fill="#ffffff"/>
+  <g fill="#eef3fb" stroke="#2c5aa0" stroke-width="2">
+    <rect x="20" y="50" width="180" height="100" rx="10"/>
+    <rect x="240" y="50" width="180" height="100" rx="10"/>
+    <rect x="460" y="50" width="180" height="100" rx="10"/>
+    <rect x="680" y="50" width="180" height="100" rx="10"/>
+  </g>
+  <g fill="#2c5aa0" stroke="#2c5aa0" stroke-width="2">
+    <path d="M204 100 H236 M224 92 L236 100 L224 108" fill="none"/>
+    <path d="M424 100 H456 M444 92 L456 100 L444 108" fill="none"/>
+    <path d="M644 100 H676 M664 92 L676 100 L664 108" fill="none"/>
+  </g>
+  <g text-anchor="middle" fill="#1b2a41">
+    <text x="110" y="85" font-size="20" font-weight="bold">1. Scale</text>
+    <text x="110" y="112" font-size="14">power of two per</text>
+    <text x="110" y="132" font-size="14">row / column</text>
+    <text x="330" y="85" font-size="20" font-weight="bold">2. Split</text>
+    <text x="330" y="112" font-size="14">small INT8 pieces</text>
+    <text x="330" y="132" font-size="14">(slices or residues)</text>
+    <text x="550" y="85" font-size="20" font-weight="bold">3. Multiply</text>
+    <text x="550" y="112" font-size="14">exact GEMMs on</text>
+    <text x="550" y="132" font-size="14">the INT8 units</text>
+    <text x="770" y="85" font-size="20" font-weight="bold">4. Reassemble</text>
+    <text x="770" y="112" font-size="14">FP64 result,</text>
+    <text x="770" y="132" font-size="14">scaling undone</text>
+    <text x="440" y="28" font-size="16" fill="#555">The four steps of both Ozaki schemes</text>
+    <text x="440" y="182" font-size="13" fill="#555">Scheme I and II differ only in steps 2 and 4.</text>
+  </g>
+</svg>

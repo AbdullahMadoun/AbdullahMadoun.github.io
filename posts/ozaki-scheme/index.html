@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How you get double-precision matrix products out of 8-bit integer units: four steps, one bit budget, and a clock trick.">
+  <meta property="og:title" content="The Ozaki Scheme, the Way It Clicked for Me">
+  <meta property="og:description" content="How you get double-precision matrix products out of 8-bit integer units: four steps, one bit budget, and a clock trick.">
+  <meta property="og:type" content="article">
   <title>The Ozaki Scheme, the Way It Clicked for Me</title>
+  <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -321,6 +327,9 @@
     main table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
     main th, main td { border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
     main th { background: var(--code-bg); }
+    .pipeline { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); margin: 1.5rem 0; }
+    .callout { border-left: 3px solid var(--accent); background: var(--card-bg); padding: .9rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1.5rem 0; }
+    .callout p { margin: .4rem 0; }
   </style>
 </head>
 <body>
@@ -363,6 +372,7 @@ lose the most.</p>
 every number I add is already on the same grid, with nothing falling
 off?</p>
 <h2 id="the-four-steps">The four steps</h2>
+<img class="pipeline" src="pipeline.svg" alt="Four boxes in a row: scale, split, multiply, reassemble.">
 <p>Both Ozaki schemes follow the same four steps:</p>
 <ol type="1">
 <li><strong>Scale.</strong> Pick one power of two per row of A and per
@@ -390,10 +400,7 @@ mantissa: it holds as many bits as its size, starting at the binade we
 chose when we scaled.</p>
 <p>A fixed-point sum never rounds. It can only overflow. So the only
 rule is a bit budget:</p>
-<blockquote>
-<p>bits of the A piece + bits of the B piece + log₂(k) ≤ bits in the
-accumulator</p>
-</blockquote>
+<p>$$\text{bits}(A\text{ piece}) + \text{bits}(B\text{ piece}) + \log_2 k \le \text{bits in the accumulator}$$</p>
 <p>The product of two pieces needs the bits of both, and adding k of
 them grows the sum by up to log₂(k) more bits. If that fits, every
 product and every sum of products inside the GEMM is exact. Not
@@ -412,9 +419,7 @@ digits in a big base. With INT8, each slice holds about 7 bits: the
 first slice is the top 7 bits, the next slice the next 7, and so on
 until the 53 bits of FP64 are covered. The cut is a neat trick from
 Rump, Ogita and Oishi:</p>
-<blockquote>
-<p>q = fl(fl(σ + x) − σ), r = fl(x − q)</p>
-</blockquote>
+<p>$$q = \mathrm{fl}\big(\mathrm{fl}(\sigma + x) - \sigma\big), \qquad r = \mathrm{fl}(x - q)$$</p>
 <p>Adding a big power of two σ forces x onto σ’s coarse grid, so the low
 bits fall off. Subtracting σ again gives q, the snapped-to-grid high
 part, and r is exactly the bits that fell off. With rounding to nearest
@@ -462,13 +467,14 @@ algorithm finds it.</li>
 <li>eᵢ = mᵢ · invᵢ reads 1 on clock pᵢ and 0 on every other clock.</li>
 </ul>
 <p>If the result reads xᵢ on clock pᵢ, then</p>
-<blockquote>
-<p>X = Σ xᵢ · eᵢ (on the big clock P)</p>
-</blockquote>
+<p>$$X \equiv \sum_i x_i\, e_i \pmod{P}$$</p>
 <p>reads xᵢ on every clock at the same time: a linear combination of
 basis vectors, where each eᵢ turns on its own coordinate and does not
 scramble the others. The theorem says that number is unique on the big
 clock, so it is the answer.</p>
+<div class="callout">
+<p><strong>A tiny example.</strong> Take moduli 3, 5, 7, so P = 105, and the number 23, which reads (2, 3, 2) on the three clocks. The basis numbers are e₁ = 70, e₂ = 21, e₃ = 15 (check: 70 reads (1, 0, 0), 21 reads (0, 1, 0), 15 reads (0, 0, 1)). Then 2·70 + 3·21 + 2·15 = 233, and 233 on the 105-hour clock is 23. The original number is back.</p>
+</div>
 <p>Two conditions make this work:</p>
 <ol type="1">
 <li>The moduli must be pairwise coprime, otherwise two clocks carry the
